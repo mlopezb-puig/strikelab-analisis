@@ -1,0 +1,15 @@
+// Panel de control en formato texto. 
+
+    //Configuración del plugin Ruff (es un linter para mejorar la rapidez)
+{
+    "[python]": {
+        // dice a VSCode que use Ruff para dar formato a los .py
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        // evita que el editor arregle el formato solo
+        "editor.formatOnSave": false
+    },
+    // activa la revisión básica de errores
+    "python.analysis.typeCheckingMode": "basic",
+    // evita añadir los imports automáticamente
+    "python.analysis.autoImportCompletions": false
+}
