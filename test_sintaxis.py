@@ -1,11 +1,9 @@
-import numpy as np 
-import mediapipe as mp 
-import cv2 
 
 angulos_medidos = [85, 92, 140, 178, 45]
 importancias = [1,2,1,1,2]
 
 def calcularPuntosAngulo(angulo_real, angulo_ideal, tolerancia):
+    """Calcula la puntuación (0-100) de un ángulo según su desviación respecto al ideal."""
     print("Calcular puntos angulo")
     puntos_angulo = ((1 - abs(angulo_ideal - angulo_real) / tolerancia) * 100)
     if puntos_angulo < 0:
@@ -18,6 +16,7 @@ for i in range(len(angulos_medidos)):
 
 
 def calcularNota():
+	"""Calcula la media ponderada de todos los ángulos evaluados en la técnica."""
 	print("Calcular nota")
 	totalImportancia = 0
 	totalPuntos = 0
@@ -27,13 +26,6 @@ def calcularNota():
 	return totalPuntos / totalImportancia
 
 print("La nota total es: " + str(calcularNota()))
-
-
-def calcularAngulo(x, y, z):
-	print("Calcular angulo")
-	x = np.array(x)
-	y = np.array(y)
-	z = np.array(z)
 
 
 """
