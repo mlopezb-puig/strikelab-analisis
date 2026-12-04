@@ -78,8 +78,6 @@ Están en `requirements.txt`. Para regenerarlo, con el entorno **activado**:
 pip freeze > requirements.txt
 ```
 
-ver este curso: https://cursos.devtalles.com/courses/visual-studio-code
-
 ## Próximo objetivo
 1. Organizar y estructurar mejor el proyecto para que tenga más forma de software.
 2. Montar un Walking Skeleton (implementación mínima end-to-end que conecta todas las capas de la arquitectura antes de construir las funcionalidades reales).

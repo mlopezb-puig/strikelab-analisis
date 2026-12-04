@@ -58,3 +58,7 @@ No compiten: `pyenv` elige qué Python usar y `venv` crea, sobre ese Python, el 
 ---
 
 ## PARÁMETROS
+
+---
+
+ver este curso: https://cursos.devtalles.com/courses/visual-studio-code
