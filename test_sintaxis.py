@@ -4,20 +4,17 @@ importancias = [1,2,1,1,2]
 
 def calcularPuntosAngulo(angulo_real, angulo_ideal, tolerancia):
     """Calcula la puntuación (0-100) de un ángulo según su desviación respecto al ideal."""
-    print("Calcular puntos angulo")
     puntos_angulo = ((1 - abs(angulo_ideal - angulo_real) / tolerancia) * 100)
     if puntos_angulo < 0:
           return 0
     return puntos_angulo
 
 for i in range(len(angulos_medidos)):
-    print("For angulos medidos")
     print("Puntos del ángulo " + str(angulos_medidos[i]) + "º: " + str(calcularPuntosAngulo(angulos_medidos[i], 90, 30)))
 
 
 def calcularNota():
 	"""Calcula la media ponderada de todos los ángulos evaluados en la técnica."""
-	print("Calcular nota")
 	totalImportancia = 0
 	totalPuntos = 0
 	for i in range(len(angulos_medidos)):
