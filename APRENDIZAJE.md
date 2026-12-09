@@ -53,12 +53,17 @@ Sirve para:
 | Para qué sirve | Que cada proyecto tenga sus dependencias aisladas y no se mezclen | Cambiar entre Python 3.10, 3.12, etc. según el proyecto |
 | Instalación | Viene incluido con Python | Se instala aparte (en Windows, `pyenv-win`) |
 
-No compiten: `pyenv` elige qué Python usar y `venv` crea, sobre ese Python, el entorno con las librerías del proyecto.
+`pyenv` elige qué Python usar y `venv` crea, sobre ese Python, el entorno con las librerías del proyecto.
 
 ---
 
 ## PARÁMETROS
-
+1. Al CREAR la función:
+  - Obligatorios: No llevan =. Si no los pasas, da error. (Van primero).
+  - Opcionales (con valor por defecto): Llevan = valor. Si no los pasas, usan ese valor. (Van al final).
+2. Al LLAMAR a la función:
+  - Por posición: Los pasas en orden. Python adivina qué es cada cosa según su lugar. (Van primero).
+  - Por nombre: Pones parametro=valor. No importa el orden porque eres explícito. (Van al final).
 ---
 
 ver este curso: https://cursos.devtalles.com/courses/visual-studio-code

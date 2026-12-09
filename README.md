@@ -15,7 +15,7 @@ Mini software en Python que puntúa de 0 a 100 la técnica de un golpe a partir 
 
    ```bash
    git clone https://github.com/mlopezb-puig/ScriptAnalisis-test
-   cd strike-lab-analisis
+   cd ScriptAnalisis-test
    ```
 
 2. Crea y activa un entorno virtual:
@@ -36,6 +36,8 @@ Mini software en Python que puntúa de 0 a 100 la técnica de un golpe a partir 
    pip install -r requirements.txt
    ```
 
+   `requirements.txt` incluye también librerías para fases posteriores (MediaPipe, OpenCV) que el programa actual aún no usa.
+
 ## Uso
 
 ```bash
@@ -49,39 +51,40 @@ Imprime los puntos de cada ángulo y la nota final.
 - **Puntos por ángulo:** `100 × (1 − desviación / tolerancia)`, con un mínimo de 0. La desviación es la distancia entre el ángulo medido y el ideal.
 - **Nota final:** media de los puntos de cada ángulo, ponderada por su importancia.
 
-Los valores ideales, tolerancias e importancias están en `data/rangos.json`.
-
 ## Estructura del proyecto
 
 ```text
-strike-lab-analisis/
+ScriptAnalisis-test/
 ├── README.md
+├── APRENDIZAJE.md       apuntes de lo que voy aprendiendo
 ├── requirements.txt
 ├── .gitignore
-├── main.py              punto de entrada: llama a las funciones e imprime
+├── main.py              punto de entrada: carga los datos, llama a las funciones e imprime
 ├── library/
 │   ├── __init__.py
-│   ├── geometria.py     cálculo de ángulos
-│   └── puntuacion.py    puntos por ángulo y nota
-├── data/
-│   └── rangos.json
-└── tests/
+│   ├── scoring.py       puntos por ángulo y nota final
+│   └── geometry.py      cálculo de ángulos (en desarrollo)
+└── data/
+    └── datos_prueba.py  ángulos medidos, ideal, tolerancia e importancias simulados
 ```
 
-`library/` solo contiene funciones que reciben datos y devuelven datos. Todo lo que imprime o lee archivos está en `main.py`.
+`library/` solo contiene funciones que reciben datos y devuelven datos. Todo lo que imprime o carga datos está en `main.py`.
 
-## Dependencias
+## venv vs pyenv
 
-Están en `requirements.txt`. Para regenerarlo, con el entorno **activado**:
+`venv` aísla las librerías de cada proyecto para que no se mezclen entre sí. `pyenv` gestiona qué versiones de Python hay instaladas en el equipo. No compiten: `pyenv` elige el Python y `venv` crea, sobre ese Python, el entorno del proyecto. Este proyecto usa `venv`.
+
+## Regenerar las dependencias
+
+Con el entorno **activado**:
 
 ```bash
 pip freeze > requirements.txt
 ```
 
-## Próximo objetivo
-1. Organizar y estructurar mejor el proyecto para que tenga más forma de software.
-2. Montar un Walking Skeleton (implementación mínima end-to-end que conecta todas las capas de la arquitectura antes de construir las funcionalidades reales).
-  - Frontend (Kotlin/Compose): Una pantalla con un solo botón que hace una petición HTTP.
-  - Backend (Python): Un endpoint sencillo (ej. GET /ping o GET /users) que recibe la petición y consulta la base de datos.
-  - Base de datos (PostgreSQL): Una tabla mínima con un dato de prueba que el backend lee y devuelve al frontend para mostrarlo en pantalla.
-Confirma que las tecnologías se comunican bien entre sí
+Si usas Windows PowerShell, comprueba después que el archivo está en UTF-8.
+
+## Próximos pasos
+
+1. Cargar la referencia de cada ángulo (ideal, tolerancia, importancia) desde un archivo JSON.
+2. Montar un esqueleto mínimo de extremo a extremo: una pantalla en la app que llama a un endpoint del backend, que lee un dato de PostgreSQL y lo devuelve.
