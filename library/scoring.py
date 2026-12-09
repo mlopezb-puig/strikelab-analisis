@@ -1,16 +1,17 @@
 
 def calcular_puntos_angulo(angulo_real, angulo_ideal, tolerancia):
     """Calcula la puntuación (0-100) de un ángulo según su desviación respecto al ideal."""
-    puntos_angulo = ((1 - abs(angulo_ideal - angulo_real) / tolerancia) * 100)
-    if puntos_angulo < 0:
-          return 0
-    return puntos_angulo
+    puntos_angulos = []
+    for i in range(len(angulo_real)):
+        punto_angulo = ((1 - abs(angulo_ideal - angulo_real) / tolerancia) * 100)
+        puntos_angulos.append(max(0, punto_angulo))
+    return puntos_angulos
 
-def calcular_nota(angulo_real, angulo_ideal, tolerancia, importancias):
+def calcular_nota(puntos_angulos, importancias):
 	"""Calcula la media ponderada de todos los ángulos evaluados en la técnica."""
 	total_importancia = 0
 	total_puntos = 0
-	for i in range(len(angulo_real)):
+	for i in range(len(puntos_angulos)):
 		total_importancia += importancias[i]
-		total_puntos += calcular_puntos_angulo(angulo_real[i], angulo_ideal, tolerancia) * importancias[i]
+		total_puntos += puntos_angulos[i] * importancias[i]
 	return total_puntos / total_importancia

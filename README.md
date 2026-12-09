@@ -14,8 +14,8 @@ Mini software en Python que puntúa de 0 a 100 la técnica de un golpe a partir 
 1. Clona el repositorio y entra en la carpeta:
 
    ```bash
-   git clone https://github.com/mlopezb-puig/ScriptAnalisis-test
-   cd ScriptAnalisis-test
+   git clone https://github.com/mlopezb-puig/strikelab-analisis
+   cd strikelab-analisis
    ```
 
 2. Crea y activa un entorno virtual:
@@ -69,10 +69,6 @@ ScriptAnalisis-test/
 ```
 
 `library/` solo contiene funciones que reciben datos y devuelven datos. Todo lo que imprime o carga datos está en `main.py`.
-
-## venv vs pyenv
-
-`venv` aísla las librerías de cada proyecto para que no se mezclen entre sí. `pyenv` gestiona qué versiones de Python hay instaladas en el equipo. No compiten: `pyenv` elige el Python y `venv` crea, sobre ese Python, el entorno del proyecto. Este proyecto usa `venv`.
 
 ## Regenerar las dependencias
 
