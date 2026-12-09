@@ -54,7 +54,7 @@ Imprime los puntos de cada ángulo y la nota final.
 ## Estructura del proyecto
 
 ```text
-ScriptAnalisis-test/
+StrikeLab_Analisis/
 ├── README.md
 ├── APRENDIZAJE.md       apuntes de lo que voy aprendiendo
 ├── requirements.txt
