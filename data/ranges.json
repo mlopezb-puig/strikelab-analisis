@@ -1,0 +1,7 @@
+[
+  {"nombre": "codo", "ideal": 90, "tolerancia": 30, "importancia": 1},
+  {"nombre": "hombro", "ideal": 100, "tolerancia": 25, "importancia": 2},
+  {"nombre": "cadera", "ideal": 120, "tolerancia": 30, "importancia": 2},
+  {"nombre": "pie izquierdo", "ideal": 125, "tolerancia": 25, "importancia": 1},
+  {"nombre": "pie derecho", "ideal": 70, "tolerancia": 15, "importancia": 1}
+]

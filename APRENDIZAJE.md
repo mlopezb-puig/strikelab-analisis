@@ -66,4 +66,17 @@ Sirve para:
   - Por nombre: Pones parametro=valor. No importa el orden porque eres explícito. (Van al final).
 ---
 
+## Módulos, Paquetes y __init__.py
+- Módulo: Es un único archivo .py (ej. pagos.py) que guarda funciones, clases o variables reutilizables.
+- Paquete: Es una carpeta (ej. tienda/) que agrupa varios módulos y subcarpetas relacionados para ordenar proyectos grandes.
+- __init__.py: Es el archivo de configuración de un paquete. Aunque hoy no es obligatorio ponerlo (puede estar vacío), se usa por cuatro razones clave:
+	1. Acortar imports: Permite exponer funciones arriba del todo para escribir from tienda import cobrar en lugar de from tienda.pagos import cobrar.
+	2. Controlar qué es público: Con la lista __all__ decides qué herramientas se exportan y cuáles quedan ocultas como código interno.
+	3. Arranque automático: Ejecuta código de preparación (como cargar configuraciones o definir versiones) la primera vez que se importa la carpeta.
+	4. Compatibilidad: Ayuda a herramientas como pytest o empaquetadores a reconocer la estructura del proyecto sin errores.
+
+La regla de oro para recordarlo: Un módulo es una hoja, un paquete es una carpeta, y __init__.py es la portada de esa carpeta que decide qué se ve desde fuera y cómo se abre.
+
+---
+
 ver este curso: https://cursos.devtalles.com/courses/visual-studio-code

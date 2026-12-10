@@ -1,4 +1,5 @@
-angulos_medidos = [85, 92, 140, 178, 45]
-importancias = [1,2,1,1,2]
-angulo_ideal = 90
-tolerancia = 30
+angulos_medidos = {"codo": 85,
+                   "hombro": 92, 
+                   "cadera": 140, 
+                   "pie izquierdo": 178, 
+                   "pie derecho": 45}
