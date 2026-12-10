@@ -1,0 +1,5 @@
+[
+  {"nombre": "codo", "medido": 148, "rango_min": 160, "rango_max": 180, "tolerancia": 20, "importancia": 2},
+  {"nombre": "hombro", "medido": 85, "rango_min": 79, "rango_max": 100, "tolerancia": 20, "importancia": 1},
+  {"nombre": "cadera", "medido": 48, "rango_min": 43, "rango_max": 67, "tolerancia": 20, "importancia": 1}
+]

@@ -1,7 +1,17 @@
-def calcular_puntos_angulo(angulos_medidos, angulo_ideal, tolerancia):
-    """Calcula la puntuación (0-100) de un ángulo según su desviación respecto al ideal."""
-    puntos_angulos = []
-    for i in range(len(angulos_medidos)):
-        punto_angulo = ((1 - abs(angulo_ideal - angulos_medidos) / tolerancia) * 100)
-        puntos_angulos.append(max(0, punto_angulo))
-    return puntos_angulos
+def calcular_puntos_angulo(angulo_medido, rango_min, rango_max, tolerancia):
+    """Puntuación de 0 a 100 de un solo ángulo.
+
+    Dentro del rango la desviación es 0 y el ángulo vale 100.
+    Fuera, la desviación es la distancia hasta el extremo más cercano.
+    Los puntos son 100 × (1 − desviación / tolerancia), con un mínimo de 0.
+    """
+    if angulo_medido < rango_min:
+        desviacion = rango_min - angulo_medido
+    elif angulo_medido > rango_max:
+        desviacion = angulo_medido - rango_max
+    else:
+        desviacion = 0
+
+    puntos = (1 - desviacion / tolerancia) * 100
+    return max(0, puntos)
+
