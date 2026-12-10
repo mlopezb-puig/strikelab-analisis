@@ -41,7 +41,7 @@ Mini software en Python que puntúa de 0 a 100 la técnica de un golpe a partir 
 ## Uso
 
 ```bash
-python main2.py
+python main.py
 ```
 
 Imprime los puntos de cada ángulo y la nota final.
@@ -62,7 +62,7 @@ StrikeLab_Analisis/
 ├── APRENDIZAJE.md       apuntes de lo que voy aprendiendo
 ├── requirements.txt
 ├── .gitignore
-├── main2.py             punto de entrada: carga el jab, llama a las funciones e imprime
+├── main.py             punto de entrada: carga el jab, llama a las funciones e imprime
 ├── library/
 │   ├── calcular_puntos_angulo.py  puntos de un ángulo (0-100)
 │   ├── calcular_nota.py           media ponderada de esos puntos
@@ -71,7 +71,7 @@ StrikeLab_Analisis/
     └── jab.json         ángulo medido, rango, tolerancia e importancia
 ```
 
-`library/` solo contiene funciones que reciben datos y devuelven datos. Todo lo que imprime o carga datos está en `main2.py`.
+`library/` solo contiene funciones que reciben datos y devuelven datos. Todo lo que imprime o carga datos está en `main.py`.
 
 ## Regenerar las dependencias
 
