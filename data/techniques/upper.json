@@ -1,0 +1,7 @@
+[
+  {"nombre": "codo", "rango_min": 45, "rango_max": 75, "tolerancia": 15, "importancia": 3},
+  {"nombre": "hombro", "rango_min": 40, "rango_max": 65, "tolerancia": 20, "importancia": 2},
+  {"nombre": "cadera", "rango_min": 30, "rango_max": 55, "tolerancia": 15, "importancia": 2},
+  {"nombre": "rodilla_adelantada", "rango_min": 110, "rango_max": 140, "tolerancia": 20, "importancia": 3},
+  {"nombre": "tronco", "rango_min": 5, "rango_max": 20, "tolerancia": 10, "importancia": 1}
+]

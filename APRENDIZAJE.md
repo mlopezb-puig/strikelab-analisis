@@ -77,6 +77,68 @@ Sirve para:
 
 La regla de oro para recordarlo: Un módulo es una hoja, un paquete es una carpeta, y __init__.py es la portada de esa carpeta que decide qué se ve desde fuera y cómo se abre.
 
+**En este proyecto**
+`library/__init__.py` importa las funciones de los cuatro módulos y las vuelve a exponer con `__all__`:
+
+```python
+from .calcular_nota import calcular_nota
+from .datos import cargar_tecnica, cargar_usuario
+
+__all__ = ["calcular_nota", "cargar_tecnica", "cargar_usuario"]
+```
+
+Gracias a eso, `main.py` escribe `from library import calcular_nota` en vez de `from library.calcular_nota import calcular_nota`.
+
+El punto del principio (`.calcular_nota`) es un **import relativo**: significa "el módulo que está en esta misma carpeta". Es la forma correcta dentro de un paquete, porque si algún día renombras `library/` no hay que tocar sus archivos internos.
+
+Cuidado con qué hace exactamente cada cosa, porque es fácil confundirlo:
+- **No aparecer en el `__init__.py`** es lo que de verdad deja algo fuera del paquete. `_leer_json` no se importa ahí, así que `from library import _leer_json` falla.
+- **`__all__`** solo decide qué se lleva `from library import *`. No bloquea un import por nombre: lo que esté importado en el `__init__.py` se puede pedir explícitamente aunque no figure en la lista.
+- **El guion bajo del principio** (`_leer_json`) no lo impide tampoco; es una convención entre programadores que avisa "esto es de dentro, no lo uses desde fuera".
+
+Las tres cosas juntas marcan la frontera: `_leer_json` queda como herramienta interna de `datos.py`.
+
+---
+
+## PATHLIB
+`pathlib` es el módulo de la librería estándar para trabajar con rutas de archivos y carpetas. En vez de tratar las rutas como cadenas de texto, las representa como **objetos** de la clase `Path`, que ya traen incorporados los métodos para consultarlas y manipularlas.
+
+**Por qué usarlo en lugar de cadenas**
+- **Funciona en cualquier sistema operativo**: `Path` usa el separador correcto solo (`\` en Windows, `/` en Linux y macOS), así que no hay que escribirlo a mano ni preocuparse de que el proyecto se rompa al cambiar de equipo.
+- **Nada de concatenar texto**: unir rutas con `+` y comillas da errores de barras duplicadas o ausentes. Con `Path` se usa el operador `/`.
+- **Rutas independientes de dónde se ejecute el programa**: partiendo de `Path(__file__)` la ruta se calcula respecto al archivo, no respecto a la carpeta desde la que lanzas `python`.
+
+```python
+from pathlib import Path
+
+RUTA_DATOS = Path(__file__).parent / "data" / "techniques" / "jab.json"
+```
+Se lee de izquierda a derecha: el archivo actual → su carpeta → `data` → `techniques` → `jab.json`.
+
+**Métodos y atributos más usados**
+
+| | Qué hace | Ejemplo |
+|---|---|---|
+| `Path("carpeta/archivo.txt")` | Crea el objeto ruta | — |
+| `/` | Une tramos de ruta | `Path("data") / "users"` |
+| `.parent` | La carpeta que lo contiene | `Path("data/users/Luis.json").parent` → `data/users` |
+| `.name` | Nombre completo con extensión | → `Luis.json` |
+| `.stem` | Nombre **sin** extensión | → `Luis` |
+| `.suffix` | Solo la extensión | → `.json` |
+| `.exists()` | `True` si existe | `if ruta.exists():` |
+| `.is_file()` / `.is_dir()` | Si es archivo o carpeta | — |
+| `.glob("*.json")` | Lista los archivos que encajan con el patrón | `(base / "users").glob("*.json")` |
+| `.iterdir()` | Recorre todo lo que hay dentro de una carpeta | — |
+| `.read_text(encoding="utf-8")` | Lee el archivo entero como texto | — |
+| `.write_text(texto, encoding="utf-8")` | Escribe texto en el archivo | — |
+| `.mkdir(parents=True, exist_ok=True)` | Crea la carpeta (y las de arriba si faltan, sin fallar si ya existe) | — |
+| `.resolve()` | Devuelve la ruta absoluta y limpia | — |
+| `Path.cwd()` | Carpeta desde la que se ejecuta el programa | — |
+
+Atributos vs métodos: `.parent`, `.name`, `.stem` y `.suffix` son **atributos** (se escriben sin paréntesis porque solo consultan el texto de la ruta). `.exists()`, `.glob()` o `.read_text()` son **métodos** (llevan paréntesis porque van a mirar el disco de verdad).
+
+`.stem` es especialmente cómodo cuando el nombre del archivo *es* el dato: en `data/users/Luis.json`, `ruta.stem` da directamente `"Luis"`, y en `data/techniques/jab.json` da `"jab"`. Así se puede recorrer una carpeta y saber a quién o a qué técnica pertenece cada archivo sin guardarlo dentro del JSON.
+
 ---
 
 ver este curso: https://cursos.devtalles.com/courses/visual-studio-code

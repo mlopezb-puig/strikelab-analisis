@@ -44,7 +44,26 @@ Mini software en Python que puntúa de 0 a 100 la técnica de un golpe a partir 
 python main.py
 ```
 
-Imprime los puntos de cada ángulo y la nota final.
+Arranca un menú por consola:
+
+```text
+=== StrikeLab ===
+  1. Analizar una técnica
+  2. Informe completo de un boxeador
+  0. Salir
+```
+
+La opción 1 pide un boxeador y una técnica y muestra el desglose. La opción 2 analiza todas las técnicas de un mismo boxeador. En cualquier lista, `0` vuelve atrás.
+
+```text
+Luis — jab
+  codo: medido 150.7º, rango 160–180, tolerancia 20º, importancia 3 -> 53.5 puntos
+  hombro: medido 101.2º, rango 80–100, tolerancia 15º, importancia 2 -> 92.0 puntos
+  cadera: medido 57.8º, rango 40–60, tolerancia 20º, importancia 1 -> 100.0 puntos
+  rodilla_adelantada: medido 158.6º, rango 150–170, tolerancia 15º, importancia 1 -> 100.0 puntos
+  tronco: medido 6.6º, rango 0–15, tolerancia 10º, importancia 2 -> 100.0 puntos
+  Nota total: 82.7
+```
 
 ## Cómo se calcula la nota
 
@@ -52,26 +71,71 @@ Imprime los puntos de cada ángulo y la nota final.
 - **Puntos por ángulo:** `100 × (1 − desviación / tolerancia)`, con un mínimo de 0.
 - **Nota final:** media de los puntos de cada ángulo, ponderada por su importancia.
 
-Los datos de prueba son el jab del documento funcional. El codo queda en 40 puntos con importancia 2; hombro y cadera, dentro de su rango, valen 100. La nota es 70.
+En el ejemplo de arriba, el codo de Luis se queda a 9,3º de su rango con una tolerancia de 20º, así que baja a 53,5 puntos; como además es el ángulo más importante del jab (importancia 3), arrastra la nota hasta 82,7 aunque los demás ángulos estén bien.
+
+## Los datos
+
+Los datos están separados en dos carpetas, porque son dos cosas distintas: **cómo debería hacerse** la técnica y **cómo la ha hecho** una persona.
+
+`data/techniques/<tecnica>.json` — la definición de la técnica: qué ángulos se miran y qué rango se considera correcto en cada uno.
+
+```json
+[
+  {"nombre": "codo", "rango_min": 160, "rango_max": 180, "tolerancia": 20, "importancia": 3}
+]
+```
+
+`data/users/<nombre>.json` — los ángulos medidos de un boxeador, agrupados por técnica.
+
+```json
+{
+  "nombre": "Luis",
+  "tecnicas": {
+    "jab": { "codo": 150.7, "hombro": 101.2 }
+  }
+}
+```
+
+El nombre del archivo **es** el nombre de la técnica o del boxeador: el programa recorre las carpetas y lo saca de ahí. Para añadir un boxeador nuevo basta con dejar su JSON en `data/users/`, sin tocar el código.
 
 ## Estructura del proyecto
 
 ```text
-StrikeLab_Analisis/
+StrikeLab-Core/
 ├── README.md
-├── APRENDIZAJE.md       apuntes de lo que voy aprendiendo
+├── APRENDIZAJE.md                  apuntes de lo que voy aprendiendo
 ├── requirements.txt
 ├── .gitignore
-├── main.py             punto de entrada: carga el jab, llama a las funciones e imprime
+├── main.py                         menú, orquestación y presentación
 ├── library/
-│   ├── calcular_puntos_angulo.py  puntos de un ángulo (0-100)
-│   ├── calcular_nota.py           media ponderada de esos puntos
-│   └── geometry.py                cálculo de ángulos (en desarrollo)
-└── data/
-    └── jab.json         ángulo medido, rango, tolerancia e importancia
+│   ├── __init__.py                 expone las funciones públicas del paquete
+│   ├── calcular_puntos_angulo.py   puntos de un ángulo (0-100)
+│   ├── calcular_nota.py            media ponderada de esos puntos
+│   └── datos.py                    lectura de los JSON de data/
+├── data/
+│   ├── techniques/                 definición de cada técnica
+│   │   ├── jab.json
+│   │   ├── crochet.json
+│   │   └── upper.json
+│   └── users/                      ángulos medidos de cada boxeador
+│       ├── David.json
+│       ├── Luis.json
+│       └── Maria.json
+├── sessions/                       resumen de cada sesión de trabajo
+└── docs/                           documento funcional y diseño
 ```
 
-`library/` solo contiene funciones que reciben datos y devuelven datos. Todo lo que imprime o carga datos está en `main.py`.
+Cada capa tiene una responsabilidad:
+
+| | Qué hace | Qué **no** hace |
+|---|---|---|
+| `library/datos.py` | Lee los JSON de `data/` | Calcular |
+| `library/calcular_*.py` | Las matemáticas de la nota | Leer archivos ni imprimir |
+| `analizar_tecnica()` | Puntúa una técnica entera | Leer archivos ni imprimir |
+| `evaluar()` | Une datos y cálculo | Preguntar nada al usuario |
+| `main()` | El menú y el flujo | Calcular |
+
+`analizar_tecnica()` recibe los datos ya cargados, así que se puede probar con diccionarios escritos a mano y, más adelante, alimentarla con ángulos sacados de un vídeo sin cambiarla.
 
 ## Regenerar las dependencias
 
@@ -85,5 +149,6 @@ Si usas Windows PowerShell, comprueba después que el archivo está en UTF-8.
 
 ## Próximos pasos
 
-1. Medir los ángulos a partir de un vídeo (`library/geometry.py`), en lugar de leerlos de `data/jab.json`.
-2. Montar un esqueleto mínimo de extremo a extremo: una pantalla en la app que llama a un endpoint del backend, que lee un dato de PostgreSQL y lo devuelve.
+1. Tests con `pytest` de `analizar_tecnica()`, `calcular_puntos_angulo()` y `calcular_nota()`.
+2. Medir los ángulos a partir de un vídeo (`library/geometry.py`, pendiente) y pasárselos a `analizar_tecnica()` en lugar de leerlos de `data/users/`.
+3. Montar un esqueleto mínimo de extremo a extremo: una pantalla en la app que llama a un endpoint del backend, que lee un dato de PostgreSQL y lo devuelve.

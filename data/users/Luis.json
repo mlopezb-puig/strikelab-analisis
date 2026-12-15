@@ -1,0 +1,26 @@
+{
+  "nombre": "Luis",
+  "tecnicas": {
+    "crochet": {
+      "codo": 111.8,
+      "hombro": 82.8,
+      "cadera": 32.0,
+      "rodilla_trasera": 179.6,
+      "tronco": 22.0
+    },
+    "jab": {
+      "codo": 150.7,
+      "hombro": 101.2,
+      "cadera": 57.8,
+      "rodilla_adelantada": 158.6,
+      "tronco": 6.6
+    },
+    "upper": {
+      "codo": 50.1,
+      "hombro": 55.1,
+      "cadera": 40.3,
+      "rodilla_adelantada": 133.5,
+      "tronco": 9.1
+    }
+  }
+}

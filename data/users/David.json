@@ -1,0 +1,26 @@
+{
+  "nombre": "David",
+  "tecnicas": {
+    "crochet": {
+      "codo": 97.4,
+      "hombro": 76.7,
+      "cadera": 47.9,
+      "rodilla_trasera": 156.1,
+      "tronco": 10.2
+    },
+    "jab": {
+      "codo": 170.1,
+      "hombro": 115.5,
+      "cadera": 56.7,
+      "rodilla_adelantada": 132.7,
+      "tronco": 2.2
+    },
+    "upper": {
+      "codo": 48.4,
+      "hombro": 61.5,
+      "cadera": 30.2,
+      "rodilla_adelantada": 110.6,
+      "tronco": 15.7
+    }
+  }
+}
