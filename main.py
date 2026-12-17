@@ -1,6 +1,6 @@
 """Interfaz de consola de StrikeLab: pregunta, llama a library y muestra."""
 
-from library import evaluar, listar_tecnicas, listar_usuarios
+from library import evaluar, listar_imagenes, listar_tecnicas, listar_usuarios
 
 
 def mostrar_resultado(
@@ -19,10 +19,12 @@ def mostrar_resultado(
     print(f"  Nota total: {nota:.1f}")
 
 
-def mostrar_evaluacion(nombre_usuario: str, nombre_tecnica: str) -> None:
+def mostrar_evaluacion(
+    nombre_usuario: str, nombre_tecnica: str, origen: str = "json"
+) -> None:
     """Pide a library la evaluación y la muestra; si los datos fallan, avisa y sigue."""
     try:
-        detalles, nota = evaluar(nombre_usuario, nombre_tecnica)
+        detalles, nota = evaluar(nombre_usuario, nombre_tecnica, origen)
         mostrar_resultado(nombre_usuario, nombre_tecnica, detalles, nota)
     except ValueError as error:
         print(error)
@@ -70,12 +72,22 @@ def opcion_informe_completo() -> None:
         mostrar_evaluacion(usuario, tecnica)
 
 
+def opcion_evaluar_imagen() -> None:
+    """Pide una foto de data/images y evalúa los ángulos medidos en ella."""
+    imagen = elegir_opcion("Foto", listar_imagenes())
+    if imagen is None:
+        return
+    usuario, tecnica = imagen.split("_")
+    mostrar_evaluacion(usuario, tecnica, "imagen")
+
+
 # Cada opción del menú principal se describe una sola vez, aquí:
 # el texto que se ve -> la función que se ejecuta (sin paréntesis).
 # Para añadir una opción basta con escribir su función y añadir una línea.
 MENU = {
     "Analizar una técnica": opcion_analizar_tecnica,
     "Informe completo de un boxeador": opcion_informe_completo,
+    "Evaluar desde imagen": opcion_evaluar_imagen,
 }
 
 

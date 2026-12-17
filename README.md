@@ -112,16 +112,22 @@ StrikeLab-Core/
 │   ├── calcular_puntos_angulo.py   puntos de un ángulo (0-100)
 │   ├── calcular_nota.py            media ponderada de esos puntos
 │   ├── evaluacion.py               analizar_tecnica() y evaluar()
+│   ├── imagen.py                   mide los ángulos de una foto con MediaPipe
 │   └── datos.py                    lectura de los JSON de data/
+├── models/
+│   └── pose_landmarker_full.task   modelo de pose de MediaPipe
 ├── data/
 │   ├── techniques/                 definición de cada técnica
 │   │   ├── jab.json
 │   │   ├── crochet.json
 │   │   └── upper.json
-│   └── users/                      ángulos medidos de cada boxeador
-│       ├── David.json
-│       ├── Luis.json
-│       └── Maria.json
+│   ├── users/                      ángulos medidos de cada boxeador
+│   │   ├── David.json
+│   │   ├── Luis.json
+│   │   └── Maria.json
+│   └── images/                     fotos <Boxeador>_<tecnica>.png
+│       ├── David_jab.png
+│       └── Luis_crochet.png
 ├── sessions/                       resumen de cada sesión de trabajo
 └── docs/                           documento funcional y diseño
 ```

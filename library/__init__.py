@@ -10,10 +10,12 @@ from .calcular_puntos_angulo import calcular_puntos_angulo
 from .datos import (
     cargar_tecnica,
     cargar_usuario,
+    listar_imagenes,
     listar_tecnicas,
     listar_usuarios,
 )
 from .evaluacion import analizar_tecnica, evaluar
+from .imagen import medir_angulos_imagen
 
 __all__ = [
     "analizar_tecnica",
@@ -22,6 +24,8 @@ __all__ = [
     "cargar_tecnica",
     "cargar_usuario",
     "evaluar",
+    "listar_imagenes",
     "listar_tecnicas",
     "listar_usuarios",
+    "medir_angulos_imagen",
 ]

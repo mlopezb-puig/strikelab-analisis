@@ -2,7 +2,8 @@
 
 from .calcular_nota import calcular_nota
 from .calcular_puntos_angulo import calcular_puntos_angulo
-from .datos import cargar_tecnica, cargar_usuario
+from .datos import cargar_tecnica, cargar_usuario, ruta_imagen
+from .imagen import medir_angulos_imagen
 
 
 def analizar_tecnica(angulos: list[dict], medidos: dict) -> tuple[list[dict], float]:
@@ -55,13 +56,25 @@ def analizar_tecnica(angulos: list[dict], medidos: dict) -> tuple[list[dict], fl
     return detalles, calcular_nota(puntos_lista, importancias_lista)
 
 
-def evaluar(nombre_usuario: str, nombre_tecnica: str) -> tuple[list[dict], float]:
-    """Carga los datos del boxeador y de la técnica, y delega el cálculo."""
-    angulos = cargar_tecnica(nombre_tecnica)
-    usuario = cargar_usuario(nombre_usuario)
+def evaluar(
+    nombre_usuario: str, nombre_tecnica: str, origen: str = "json"
+) -> tuple[list[dict], float]:
+    """Consigue los ángulos medidos y delega el cálculo.
 
-    medidos = usuario.get("tecnicas", {}).get(nombre_tecnica)
-    if medidos is None:
-        raise ValueError(f"{nombre_usuario} no tiene mediciones de {nombre_tecnica}.")
+    `origen` dice de dónde salen los ángulos:
+    - "json": del archivo data/users/<usuario>.json
+    - "imagen": se miden en la foto data/images/<usuario>_<tecnica>.png
+    """
+    angulos = cargar_tecnica(nombre_tecnica)
+
+    if origen == "imagen":
+        medidos = medir_angulos_imagen(ruta_imagen(nombre_usuario, nombre_tecnica))
+    elif origen == "json":
+        usuario = cargar_usuario(nombre_usuario)
+        medidos = usuario.get("tecnicas", {}).get(nombre_tecnica)
+        if medidos is None:
+            raise ValueError(f"{nombre_usuario} no tiene mediciones de {nombre_tecnica}.")
+    else:
+        raise ValueError(f"Origen desconocido: {origen}. Usa 'json' o 'imagen'.")
 
     return analizar_tecnica(angulos, medidos)
