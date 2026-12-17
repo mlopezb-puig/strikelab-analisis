@@ -1,4 +1,4 @@
-def calcular_nota(puntos_angulos, importancias):
+def calcular_nota(puntos_angulos: list[float], importancias: list[float]) -> float:
     """Calcula la media ponderada de todos los ángulos evaluados en la técnica."""
     if len(puntos_angulos) != len(importancias):
         raise ValueError("cada ángulo tiene que traer su importancia")

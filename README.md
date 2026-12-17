@@ -106,11 +106,12 @@ StrikeLab-Core/
 ├── APRENDIZAJE.md                  apuntes de lo que voy aprendiendo
 ├── requirements.txt
 ├── .gitignore
-├── main.py                         menú, orquestación y presentación
+├── main.py                         interfaz de consola: menú y presentación
 ├── library/
 │   ├── __init__.py                 expone las funciones públicas del paquete
 │   ├── calcular_puntos_angulo.py   puntos de un ángulo (0-100)
 │   ├── calcular_nota.py            media ponderada de esos puntos
+│   ├── evaluacion.py               analizar_tecnica() y evaluar()
 │   └── datos.py                    lectura de los JSON de data/
 ├── data/
 │   ├── techniques/                 definición de cada técnica
@@ -131,9 +132,9 @@ Cada capa tiene una responsabilidad:
 |---|---|---|
 | `library/datos.py` | Lee los JSON de `data/` | Calcular |
 | `library/calcular_*.py` | Las matemáticas de la nota | Leer archivos ni imprimir |
-| `analizar_tecnica()` | Puntúa una técnica entera | Leer archivos ni imprimir |
-| `evaluar()` | Une datos y cálculo | Preguntar nada al usuario |
-| `main()` | El menú y el flujo | Calcular |
+| `library/evaluacion.py` → `analizar_tecnica()` | Puntúa una técnica entera | Leer archivos ni imprimir |
+| `library/evaluacion.py` → `evaluar()` | Une datos y cálculo | Preguntar nada al usuario |
+| `main.py` | El menú, el flujo y los `print` | Calcular |
 
 `analizar_tecnica()` recibe los datos ya cargados, así que se puede probar con diccionarios escritos a mano y, más adelante, alimentarla con ángulos sacados de un vídeo sin cambiarla.
 

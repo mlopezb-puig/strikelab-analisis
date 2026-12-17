@@ -1,4 +1,6 @@
-def calcular_puntos_angulo(angulo_medido, rango_min, rango_max, tolerancia):
+def calcular_puntos_angulo(
+    angulo_medido: float, rango_min: float, rango_max: float, tolerancia: float
+) -> float:
     """Puntuación de 0 a 100 de un solo ángulo.
 
     Dentro del rango la desviación es 0 y el ángulo vale 100.

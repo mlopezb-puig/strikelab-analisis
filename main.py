@@ -1,76 +1,11 @@
-from library import (
-    calcular_nota,
-    calcular_puntos_angulo,
-    cargar_tecnica,
-    cargar_usuario,
-    listar_tecnicas,
-    listar_usuarios,
-)
+"""Interfaz de consola de StrikeLab: pregunta, llama a library y muestra."""
+
+from library import evaluar, listar_tecnicas, listar_usuarios
 
 
-def analizar_tecnica(angulos, medidos):
-    """Puntúa cada ángulo de una técnica y devuelve (detalles, nota).
-
-    Recibe la definición de la técnica y las mediciones ya cargadas, así que no
-    lee archivos ni imprime nada. Da igual si los ángulos vienen de un JSON o
-    de un detector de poses.
-    """
-    detalles = []
-    puntos_lista = []
-    importancias_lista = []
-
-    for angulo in angulos:
-        nombre = angulo.get("nombre", "sin nombre")
-
-        try:
-            rango_min = angulo["rango_min"]
-            rango_max = angulo["rango_max"]
-            tolerancia = angulo["tolerancia"]
-            importancia = angulo["importancia"]
-        except KeyError as error:
-            raise ValueError(f"{nombre}: falta el dato {error} en la técnica.") from error
-
-        if nombre not in medidos:
-            raise ValueError(f"{nombre}: no hay ninguna medición de este ángulo.")
-        valor_medido = medidos[nombre]
-
-        try:
-            puntos = calcular_puntos_angulo(
-                valor_medido, rango_min, rango_max, tolerancia
-            )
-        except ValueError as error:
-            raise ValueError(f"{nombre}: {error}") from error
-
-        detalles.append(
-            {
-                "nombre": nombre,
-                "medido": valor_medido,
-                "rango_min": rango_min,
-                "rango_max": rango_max,
-                "tolerancia": tolerancia,
-                "importancia": importancia,
-                "puntos": puntos,
-            }
-        )
-        puntos_lista.append(puntos)
-        importancias_lista.append(importancia)
-
-    return detalles, calcular_nota(puntos_lista, importancias_lista)
-
-
-def evaluar(nombre_usuario, nombre_tecnica):
-    """Carga los datos del boxeador y de la técnica, y delega el cálculo."""
-    angulos = cargar_tecnica(nombre_tecnica)
-    usuario = cargar_usuario(nombre_usuario)
-
-    medidos = usuario.get("tecnicas", {}).get(nombre_tecnica)
-    if medidos is None:
-        raise ValueError(f"{nombre_usuario} no tiene mediciones de {nombre_tecnica}.")
-
-    return analizar_tecnica(angulos, medidos)
-
-
-def mostrar_resultado(nombre_usuario, nombre_tecnica, detalles, nota):
+def mostrar_resultado(
+    nombre_usuario: str, nombre_tecnica: str, detalles: list[dict], nota: float
+) -> None:
     """Imprime el desglose por ángulo y la nota final."""
     print(f"\n{nombre_usuario} — {nombre_tecnica}")
     for detalle in detalles:
@@ -84,8 +19,8 @@ def mostrar_resultado(nombre_usuario, nombre_tecnica, detalles, nota):
     print(f"  Nota total: {nota:.1f}")
 
 
-def analizar_y_mostrar(nombre_usuario, nombre_tecnica):
-    """Evalúa una técnica y la muestra; si los datos fallan, avisa y sigue."""
+def mostrar_evaluacion(nombre_usuario: str, nombre_tecnica: str) -> None:
+    """Pide a library la evaluación y la muestra; si los datos fallan, avisa y sigue."""
     try:
         detalles, nota = evaluar(nombre_usuario, nombre_tecnica)
         mostrar_resultado(nombre_usuario, nombre_tecnica, detalles, nota)
@@ -93,8 +28,10 @@ def analizar_y_mostrar(nombre_usuario, nombre_tecnica):
         print(error)
 
 
-def elegir_opcion(titulo, opciones):
-    """Muestra una lista numerada y devuelve la opción elegida, o None si se vuelve."""
+def elegir_opcion(
+    titulo: str, opciones: list[str], texto_cero: str = "Volver"
+) -> str | None:
+    """Muestra una lista numerada y devuelve la opción elegida, o None si se pulsa 0."""
     if not opciones:
         print(f"No hay {titulo.lower()} disponibles.")
         return None
@@ -102,7 +39,7 @@ def elegir_opcion(titulo, opciones):
     print(f"\n{titulo}:")
     for numero, opcion in enumerate(opciones, start=1):
         print(f"  {numero}. {opcion}")
-    print("  0. Volver")
+    print(f"  0. {texto_cero}")
 
     while True:
         elegido = input("Elige una opción: ").strip()
@@ -113,37 +50,43 @@ def elegir_opcion(titulo, opciones):
         print("Esa opción no existe.")
 
 
-def menu_principal():
-    """Muestra el menú principal y devuelve lo que teclee el usuario."""
-    print("\n=== StrikeLab ===")
-    print("  1. Analizar una técnica")
-    print("  2. Informe completo de un boxeador")
-    print("  0. Salir")
-    return input("Elige una opción: ").strip()
+def opcion_analizar_tecnica() -> None:
+    """Pide un boxeador y una técnica, y muestra su evaluación."""
+    usuario = elegir_opcion("Boxeador", listar_usuarios())
+    if usuario is None:
+        return
+    tecnica = elegir_opcion("Técnica", listar_tecnicas())
+    if tecnica is None:
+        return
+    mostrar_evaluacion(usuario, tecnica)
 
 
-def main():
+def opcion_informe_completo() -> None:
+    """Pide un boxeador y evalúa todas las técnicas disponibles."""
+    usuario = elegir_opcion("Boxeador", listar_usuarios())
+    if usuario is None:
+        return
+    for tecnica in listar_tecnicas():
+        mostrar_evaluacion(usuario, tecnica)
+
+
+# Cada opción del menú principal se describe una sola vez, aquí:
+# el texto que se ve -> la función que se ejecuta (sin paréntesis).
+# Para añadir una opción basta con escribir su función y añadir una línea.
+MENU = {
+    "Analizar una técnica": opcion_analizar_tecnica,
+    "Informe completo de un boxeador": opcion_informe_completo,
+}
+
+
+def main() -> None:
     while True:
-        match menu_principal():
-            case "1":
-                usuario = elegir_opcion("Boxeador", listar_usuarios())
-                if usuario is None:
-                    continue
-                tecnica = elegir_opcion("Técnica", listar_tecnicas())
-                if tecnica is None:
-                    continue
-                analizar_y_mostrar(usuario, tecnica)
-            case "2":
-                usuario = elegir_opcion("Boxeador", listar_usuarios())
-                if usuario is None:
-                    continue
-                for tecnica in listar_tecnicas():
-                    analizar_y_mostrar(usuario, tecnica)
-            case "0":
-                print("Hasta luego.")
-                break
-            case _:
-                print("Esa opción no existe.")
+        texto = elegir_opcion("StrikeLab — Menú principal", list(MENU), "Salir")
+        if texto is None:
+            print("Hasta luego.")
+            break
+        accion = MENU[texto]
+        accion()
 
 
 if __name__ == "__main__":

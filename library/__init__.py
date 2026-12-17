@@ -13,12 +13,15 @@ from .datos import (
     listar_tecnicas,
     listar_usuarios,
 )
+from .evaluacion import analizar_tecnica, evaluar
 
 __all__ = [
+    "analizar_tecnica",
     "calcular_nota",
     "calcular_puntos_angulo",
     "cargar_tecnica",
     "cargar_usuario",
+    "evaluar",
     "listar_tecnicas",
     "listar_usuarios",
 ]

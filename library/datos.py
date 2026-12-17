@@ -12,7 +12,7 @@ RUTA_TECNICAS = RUTA_DATOS / "techniques"
 RUTA_USUARIOS = RUTA_DATOS / "users"
 
 
-def _leer_json(ruta):
+def _leer_json(ruta: Path):
     """Lee un archivo JSON y devuelve su contenido."""
     try:
         return json.loads(ruta.read_text(encoding="utf-8"))
@@ -22,21 +22,21 @@ def _leer_json(ruta):
         raise ValueError(f"{ruta.name} no tiene un JSON válido.") from error
 
 
-def listar_tecnicas():
+def listar_tecnicas() -> list[str]:
     """Nombres de las técnicas disponibles, sacados del nombre de cada archivo."""
     return sorted(ruta.stem for ruta in RUTA_TECNICAS.glob("*.json"))
 
 
-def listar_usuarios():
+def listar_usuarios() -> list[str]:
     """Nombres de los boxeadores disponibles."""
     return sorted(ruta.stem for ruta in RUTA_USUARIOS.glob("*.json"))
 
 
-def cargar_tecnica(nombre):
+def cargar_tecnica(nombre: str) -> list[dict]:
     """Definición de una técnica: la lista de ángulos con sus rangos."""
     return _leer_json(RUTA_TECNICAS / f"{nombre}.json")
 
 
-def cargar_usuario(nombre):
+def cargar_usuario(nombre: str) -> dict:
     """Ficha de un boxeador con sus ángulos medidos por técnica."""
     return _leer_json(RUTA_USUARIOS / f"{nombre}.json")
