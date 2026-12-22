@@ -1,8 +1,8 @@
 # Strike Lab · Análisis de técnica
 
-Mini software en Python que puntúa de 0 a 100 la técnica de un golpe a partir de los ángulos medidos. Es la base del módulo de análisis de Strike Lab, una app que analiza la técnica de boxeo y kickboxing a partir de vídeo.
+Mini software en Python que puntúa de 0 a 100 la técnica de un golpe a partir de sus ángulos. Los ángulos pueden venir de un archivo JSON o medirse en una foto con MediaPipe. Es la base del módulo de análisis de Strike Lab, una app que analiza la técnica de boxeo y kickboxing a partir de vídeo.
 
-> Estado: versión de aprendizaje. Los ángulos medidos son datos simulados.
+> Estado: versión de aprendizaje. Los ángulos de `data/users/` son datos simulados; los de `data/images/` se miden de verdad sobre la foto.
 
 ## Requisitos
 
@@ -14,8 +14,8 @@ Mini software en Python que puntúa de 0 a 100 la técnica de un golpe a partir 
 1. Clona el repositorio y entra en la carpeta:
 
    ```bash
-   git clone https://github.com/mlopezb-puig/strikelab-analisis
-   cd strikelab-analisis
+   git clone https://github.com/mlopezb-puig/ScriptAnalisis-test
+   cd ScriptAnalisis-test
    ```
 
 2. Crea y activa un entorno virtual:
@@ -36,7 +36,7 @@ Mini software en Python que puntúa de 0 a 100 la técnica de un golpe a partir 
    pip install -r requirements.txt
    ```
 
-   `requirements.txt` incluye también librerías para fases posteriores (MediaPipe, OpenCV) que el programa actual aún no usa.
+   Incluye MediaPipe, que detecta el cuerpo en las fotos. El modelo que necesita (`models/pose_landmarker_full.task`) ya viene en el repositorio, así que no hay que descargar nada más.
 
 ## Uso
 
@@ -47,13 +47,18 @@ python main.py
 Arranca un menú por consola:
 
 ```text
-=== StrikeLab ===
+StrikeLab — Menú principal:
   1. Analizar una técnica
   2. Informe completo de un boxeador
+  3. Evaluar desde imagen
   0. Salir
 ```
 
-La opción 1 pide un boxeador y una técnica y muestra el desglose. La opción 2 analiza todas las técnicas de un mismo boxeador. En cualquier lista, `0` vuelve atrás.
+- **1. Analizar una técnica:** pide un boxeador y una técnica y muestra el desglose con los ángulos de su JSON.
+- **2. Informe completo:** analiza todas las técnicas de un mismo boxeador.
+- **3. Evaluar desde imagen:** lista las fotos de `data/images/`, mide los ángulos en la foto elegida y la puntúa.
+
+En cualquier lista, `0` vuelve atrás (o sale, en el menú principal).
 
 ```text
 Luis — jab
@@ -63,6 +68,25 @@ Luis — jab
   rodilla_adelantada: medido 158.6º, rango 150–170, tolerancia 15º, importancia 1 -> 100.0 puntos
   tronco: medido 6.6º, rango 0–15, tolerancia 10º, importancia 2 -> 100.0 puntos
   Nota total: 82.7
+```
+
+Evaluando la foto `David_jab.png` (opción 3):
+
+```text
+David — jab
+  codo: medido 177.5º, rango 160–180, tolerancia 20º, importancia 3 -> 100.0 puntos
+  hombro: medido 97.5º, rango 80–100, tolerancia 15º, importancia 2 -> 100.0 puntos
+  cadera: medido 75.5º, rango 40–60, tolerancia 20º, importancia 1 -> 22.5 puntos
+  rodilla_adelantada: medido 166.9º, rango 150–170, tolerancia 15º, importancia 1 -> 100.0 puntos
+  tronco: medido 4.2º, rango 0–15, tolerancia 10º, importancia 2 -> 100.0 puntos
+  Nota total: 91.4
+```
+
+MediaPipe escribe muchas líneas de `INFO`/`WARNING` al analizar una foto. No son errores; para ocultarlas:
+
+```bash
+python main.py 2>$null        # Windows PowerShell
+python main.py 2>/dev/null    # macOS / Linux
 ```
 
 ## Cómo se calcula la nota
@@ -96,7 +120,26 @@ Los datos están separados en dos carpetas, porque son dos cosas distintas: **c�
 }
 ```
 
-El nombre del archivo **es** el nombre de la técnica o del boxeador: el programa recorre las carpetas y lo saca de ahí. Para añadir un boxeador nuevo basta con dejar su JSON en `data/users/`, sin tocar el código.
+`data/images/<Boxeador>_<tecnica>.png` — una foto del boxeador haciendo la técnica, por ejemplo `David_jab.png`.
+
+El nombre del archivo **es** el dato: el programa recorre las carpetas y saca de ahí el nombre de la técnica, del boxeador o, en las fotos, de los dos (separados por `_`). Para añadir un boxeador o una foto nueva basta con dejar el archivo en su carpeta, sin tocar el código.
+
+## Cómo se miden los ángulos en una foto
+
+`library/imagen.py` le pasa la foto a MediaPipe, que localiza 33 puntos del cuerpo. Con 10 de ellos (hombros, codo, muñeca, caderas, rodillas y tobillos) se calculan los ángulos:
+
+| Ángulo | Puntos (vértice en negrita) |
+|---|---|
+| codo | hombro → **codo** → muñeca (izq.) |
+| hombro | cadera → **hombro** → codo (izq.) |
+| cadera | rodilla izq. → **centro de cadera** → rodilla der. (apertura de piernas, provisional) |
+| rodilla_adelantada | cadera → **rodilla** → tobillo (izq.) |
+| rodilla_trasera | cadera → **rodilla** → tobillo (der.) |
+| tronco | inclinación de la línea cadera → hombros respecto a la vertical |
+
+El resultado tiene el mismo formato que los JSON de `data/users/`, así que la nota se calcula exactamente igual. Si algún punto no se ve bien en la foto, el programa avisa y vuelve al menú.
+
+Limitaciones actuales: las fotos son 2D, así que lo que gira en profundidad (la rotación de cadera, el codo del crochet) se mide mal; y se da por hecho la guardia ortodoxa (golpea el brazo izquierdo).
 
 ## Estructura del proyecto
 
@@ -113,7 +156,7 @@ StrikeLab-Core/
 │   ├── calcular_nota.py            media ponderada de esos puntos
 │   ├── evaluacion.py               analizar_tecnica() y evaluar()
 │   ├── imagen.py                   mide los ángulos de una foto con MediaPipe
-│   └── datos.py                    lectura de los JSON de data/
+│   └── datos.py                    acceso a los archivos de data/
 ├── models/
 │   └── pose_landmarker_full.task   modelo de pose de MediaPipe
 ├── data/
@@ -136,13 +179,14 @@ Cada capa tiene una responsabilidad:
 
 | | Qué hace | Qué **no** hace |
 |---|---|---|
-| `library/datos.py` | Lee los JSON de `data/` | Calcular |
+| `library/datos.py` | Lee los JSON y localiza las fotos de `data/` | Calcular |
+| `library/imagen.py` | Mide los ángulos de una foto | Puntuar ni imprimir |
 | `library/calcular_*.py` | Las matemáticas de la nota | Leer archivos ni imprimir |
 | `library/evaluacion.py` → `analizar_tecnica()` | Puntúa una técnica entera | Leer archivos ni imprimir |
 | `library/evaluacion.py` → `evaluar()` | Une datos y cálculo | Preguntar nada al usuario |
 | `main.py` | El menú, el flujo y los `print` | Calcular |
 
-`analizar_tecnica()` recibe los datos ya cargados, así que se puede probar con diccionarios escritos a mano y, más adelante, alimentarla con ángulos sacados de un vídeo sin cambiarla.
+`analizar_tecnica()` recibe los datos ya cargados, así que le da igual de dónde vengan: ha pasado de leer JSON a recibir ángulos medidos en fotos sin cambiar ni una línea, y lo mismo servirá para vídeo.
 
 ## Regenerar las dependencias
 
@@ -156,6 +200,10 @@ Si usas Windows PowerShell, comprueba después que el archivo está en UTF-8.
 
 ## Próximos pasos
 
-1. Tests con `pytest` de `analizar_tecnica()`, `calcular_puntos_angulo()` y `calcular_nota()`.
-2. Medir los ángulos a partir de un vídeo (`library/geometry.py`, pendiente) y pasárselos a `analizar_tecnica()` en lugar de leerlos de `data/users/`.
-3. Montar un esqueleto mínimo de extremo a extremo: una pantalla en la app que llama a un endpoint del backend, que lee un dato de PostgreSQL y lo devuelve.
+1. Calcular los ángulos con NumPy (vectores y producto escalar): el mismo cálculo sirve para puntos 2D y 3D, y es más rápido cuando haya muchos fotogramas.
+2. Medir bien la rotación de cadera con los puntos 3D de MediaPipe (`pose_world_landmarks`).
+3. Pasar de foto a vídeo: medir los ángulos en el frame clave del golpe.
+4. Revisar los rangos de las técnicas comparándolos con fotos y vídeos reales.
+5. Soportar la guardia zurda.
+6. Tests con `pytest` de `analizar_tecnica()`, `calcular_puntos_angulo()`, `calcular_nota()` y `angulo_entre()`.
+7. Montar un esqueleto mínimo de extremo a extremo: una pantalla en la app que llama a un endpoint del backend, que lee un dato de PostgreSQL y lo devuelve.
