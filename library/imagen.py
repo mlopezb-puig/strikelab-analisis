@@ -5,11 +5,12 @@ data/users, con el mismo formato ({"codo": 177.5, ...}). Así analizar_tecnica()
 no necesita saber si los ángulos vienen de un archivo o de una imagen.
 """
 
-import math
 from pathlib import Path
 
 import mediapipe as mp
 from mediapipe.tasks.python import vision
+
+from .geometria import angulo_entre, punto_medio
 
 # Archivo del modelo que usa MediaPipe para reconocer el cuerpo. La versión
 # nueva de MediaPipe (mediapipe.tasks) no funciona sin él.
@@ -38,31 +39,7 @@ PUNTOS = {
 VISIBILIDAD_MINIMA = 0.5
 
 
-def angulo_entre(a: tuple, b: tuple, c: tuple) -> float:
-    """Ángulo en grados que forman los puntos a, b y c, con el vértice en b.
-
-    Por ejemplo, con hombro, codo y muñeca da lo abierto que está el codo:
-    180º es el brazo totalmente estirado.
-    """
-    # atan2 dice hacia dónde apunta una flecha, como un ángulo. Calculo la
-    # dirección de la flecha que va de b a a y la de la flecha que va de b a c.
-    angulo_a = math.atan2(a[1] - b[1], a[0] - b[0])
-    angulo_c = math.atan2(c[1] - b[1], c[0] - b[0])
-    # La diferencia entre las dos direcciones es el ángulo entre ellas.
-    grados = abs(math.degrees(angulo_a - angulo_c))
-    # Entre dos flechas siempre hay dos ángulos que suman 360º; me quedo con
-    # el pequeño, que es el que se ve en el cuerpo.
-    if grados > 180:
-        grados = 360 - grados
-    return grados
-
-
-def punto_medio(a: tuple, b: tuple) -> tuple:
-    """Punto justo en medio de a y b (por ejemplo, el centro de las caderas)."""
-    return ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-
-
-def detectar_puntos(ruta_imagen: Path) -> dict:
+def _detectar_puntos(ruta_imagen: Path) -> dict:
     """Busca el cuerpo en la foto y devuelve sus puntos en píxeles.
 
     Devuelve un diccionario {"codo_izq": (x, y), ...} con los puntos de PUNTOS.
@@ -107,7 +84,7 @@ def medir_angulos_imagen(ruta_imagen: Path) -> dict[str, float]:
     técnica usa solo los suyos (el jab mira la rodilla adelantada y el
     crochet la trasera).
     """
-    p = detectar_puntos(ruta_imagen)
+    p = _detectar_puntos(ruta_imagen)
 
     centro_cadera = punto_medio(p["cadera_izq"], p["cadera_der"])
     centro_hombros = punto_medio(p["hombro_izq"], p["hombro_der"])

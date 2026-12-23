@@ -156,6 +156,7 @@ StrikeLab-Core/
 │   ├── calcular_nota.py            media ponderada de esos puntos
 │   ├── evaluacion.py               analizar_tecnica() y evaluar()
 │   ├── imagen.py                   mide los ángulos de una foto con MediaPipe
+│   ├── geometria.py                ángulo entre tres puntos y punto medio
 │   └── datos.py                    acceso a los archivos de data/
 ├── models/
 │   └── pose_landmarker_full.task   modelo de pose de MediaPipe
@@ -181,6 +182,7 @@ Cada capa tiene una responsabilidad:
 |---|---|---|
 | `library/datos.py` | Lee los JSON y localiza las fotos de `data/` | Calcular |
 | `library/imagen.py` | Mide los ángulos de una foto | Puntuar ni imprimir |
+| `library/geometria.py` | Las matemáticas con puntos (x, y) | Saber de fotos ni de MediaPipe |
 | `library/calcular_*.py` | Las matemáticas de la nota | Leer archivos ni imprimir |
 | `library/evaluacion.py` → `analizar_tecnica()` | Puntúa una técnica entera | Leer archivos ni imprimir |
 | `library/evaluacion.py` → `evaluar()` | Une datos y cálculo | Preguntar nada al usuario |
